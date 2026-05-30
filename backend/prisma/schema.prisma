@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  phone     String   @unique
+  name      String
+  email     String?
+  password  String
+  role      Role     @default(PATIENT)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  patientProfile  PatientProfile?
+  doctorProfile   DoctorProfile?
+  sentMessages    Message[]       @relation("SentMessages")
+  receivedMessages Message[]      @relation("ReceivedMessages")
+  locationLogs    LocationLog[]
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  ADMIN
+}
+
+model PatientProfile {
+  id               String      @id @default(uuid())
+  userId           String      @unique
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  age              Int?
+  location         String?
+  latitude         Float?
+  longitude        Float?
+  quarantineStart  DateTime?
+  quarantineEnd    DateTime?
+  quarantineDays   Int         @default(21)
+  riskLevel        RiskLevel   @default(UNKNOWN)
+  assignedDoctorId String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  assessments  Assessment[]
+  dailyReports DailyReport[]
+  appointments Appointment[]
+  alerts       Alert[]
+}
+
+model DoctorProfile {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialty    String?  @default("Infectious Disease")
+  facility     String?
+  licenseNo    String?
+  isAvailable  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  appointments Appointment[]
+}
+
+enum RiskLevel {
+  UNKNOWN
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model Assessment {
+  id              String         @id @default(uuid())
+  patientId       String
+  patient         PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  symptoms        Json
+  temperature     Float?
+  hydration       String?
+  weakness        String?
+  exposureHistory Json
+  riskScore       Int
+  riskLevel       RiskLevel
+  notes           String?
+  createdAt       DateTime       @default(now())
+}
+
+model DailyReport {
+  id             String         @id @default(uuid())
+  patientId      String
+  patient        PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  temperature    Float
+  oxygenSat      Float?
+  heartRate      Int?
+  bloodPressure  String?
+  symptoms       Json
+  medications    Json
+  hydration      String
+  weakness       String
+  photoUrl       String?
+  notes          String?
+  createdAt      DateTime       @default(now())
+}
+
+model Appointment {
+  id          String            @id @default(uuid())
+  patientId   String
+  patient     PatientProfile    @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId    String
+  doctor      DoctorProfile     @relation(fields: [doctorId], references: [id])
+  type        AppointmentType
+  scheduledAt DateTime
+  status      AppointmentStatus @default(PENDING)
+  meetingUrl  String?
+  notes       String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+enum AppointmentType {
+  VIDEO
+  IN_PERSON
+  CALLBACK
+  VACCINATION
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  senderId   String
+  sender     User     @relation("SentMessages", fields: [senderId], references: [id])
+  receiverId String
+  receiver   User     @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  content    String
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model Alert {
+  id        String     @id @default(uuid())
+  patientId String
+  patient   PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  type      AlertType
+  message   String
+  severity  RiskLevel
+  resolved  Boolean    @default(false)
+  resolvedAt DateTime?
+  createdAt DateTime   @default(now())
+}
+
+enum AlertType {
+  HIGH_TEMPERATURE
+  MISSED_REPORT
+  EMERGENCY
+  SYMPTOM_SPIKE
+  LOCATION_BREACH
+}
+
+model LocationLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  latitude  Float
+  longitude Float
+  address   String?
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model VaccineAppointment {
+  id         String   @id @default(uuid())
+  userId     String
+  vaccineName String
+  facility   String
+  scheduledAt DateTime
+  status     String   @default("BOOKED")
+  doseNumber Int      @default(1)
+  createdAt  DateTime @default(now())
+}
+
+model OutbreakConfig {
+  id               String   @id @default(uuid())
+  disease          String   @default("Ebola Virus Disease")
+  quarantineDays   Int      @default(21)
+  highRiskTempC    Float    @default(38.5)
+  movementRestriction String @default("ACTIVE")
+  activeZones      Json     @default("[]")
+  updatedAt        DateTime @updatedAt
+}

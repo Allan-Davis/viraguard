@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #0a0f1a;
+  --bg2: #111827;
+  --bg3: #1a2235;
+  --card: #1e2d42;
+  --card2: #243352;
+  --border: #2a3f5a;
+  --accent: #00d4aa;
+  --accent2: #0099ff;
+  --danger: #ff4757;
+  --warn: #ffa502;
+  --success: #2ed573;
+  --text: #e8f0fe;
+  --text2: #8fafc7;
+  --text3: #5a7a9a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+@layer components {
+  .card {
+    @apply bg-card border border-border rounded-xl p-4 mb-3;
+  }
+  .card2 {
+    @apply bg-card-2 border border-border rounded-xl p-4;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-all duration-150 border-0 outline-none;
+  }
+  .btn-primary {
+    @apply bg-accent text-bg font-semibold hover:brightness-110;
+  }
+  .btn-secondary {
+    @apply bg-card-2 text-text border border-border hover:border-accent-2;
+  }
+  .btn-danger {
+    @apply bg-red-950 text-danger border border-red-900 hover:bg-red-900;
+  }
+  .btn-full { @apply w-full justify-center; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .input {
+    @apply w-full bg-bg-3 border border-border rounded-lg text-text px-3 py-2 text-sm outline-none focus:border-accent-2 transition-colors;
+  }
+  .label {
+    @apply block text-xs text-text-muted mb-1;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold;
+  }
+  .badge-red    { @apply bg-red-950 text-danger; }
+  .badge-yellow { @apply bg-yellow-950 text-warn; }
+  .badge-green  { @apply bg-green-950 text-success; }
+  .badge-blue   { @apply bg-blue-950 text-accent-2; }
+  .badge-gray   { @apply bg-bg-3 text-text-dim; }
+  .stat-card {
+    @apply bg-card-2 border border-border rounded-xl p-3 text-center;
+  }
+  .section-title {
+    @apply font-semibold text-base mb-3;
+  }
+  .risk-high   { @apply border-l-4 border-l-danger; }
+  .risk-medium { @apply border-l-4 border-l-warn; }
+  .risk-low    { @apply border-l-4 border-l-success; }
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+.pulse-ring { animation: pulse-ring 1.5s ease-out infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { animation: spin 0.7s linear infinite; }
